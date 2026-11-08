@@ -12,7 +12,7 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-         '/api/*','amarpay_success','amarpay_fail','iclock/cdata','iclock/registry'
+         '/api/*','amarpay_success','amarpay_fail'
     ];
 
       

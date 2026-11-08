@@ -4,7 +4,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SocialAuthController;
 
 
-  
    Route::post('/login', [AuthController::class, 'login']);
    Route::post('/login-v1', [AuthController::class, 'login_v1']);
    Route::post('/{school_username}/login-v2', [AuthController::class, 'login_v2']); 
@@ -13,8 +12,6 @@ use App\Http\Controllers\SocialAuthController;
    Route::post('/reset-password/{forget_reset_code}', [AuthController::class, 'reset_password']);
 
    Route::post('/verify-session', [SocialAuthController::class, 'verify_session']);
-
-
 
  Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);

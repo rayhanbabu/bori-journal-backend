@@ -4,17 +4,13 @@ namespace App\Http\Controllers\SchoolPanel\WebsiteContent;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use App\Models\Page;
 use App\Models\School;
-use App\Models\Gpacategory;
-use App\Models\Gpalist;
 use App\Models\Pagecategory;
 use App\Models\Employee;
 use App\Models\Designation;
 use App\Models\Unit;
-use App\Models\Enroll;
 
 
 
@@ -35,90 +31,6 @@ class WebApiController extends Controller
                'data' => $school,
           ], 200);
           }
-
-
-     public function gpa_category(Request $request,$school_username)
-     {
-
-        $query = Gpacategory::query();
-        $query->where('school_username', $school_username);
-
-         if ($request->has('status')) {
-              $query->where('status', $request->status);
-         }
-
-        $sortField = $request->get('sortField', 'id');
-        $sortDirection = $request->get('sortDirection', 'asc');
-        $query->orderBy($sortField, $sortDirection);
-
-        $perPage = (int) $request->input('perPage', 20);
-        $page = (int) $request->input('page', 1);
-       
-        $result = $query->paginate($perPage, ['*'], 'page', $page);
-
-        return response()->json([
-             'data' => $result->items(),
-             'total' => $result->total(),
-             'per_page' => $result->perPage(),
-             'current_page' => $result->currentPage(),
-             'last_page' => $result->lastPage(),
-        ]);
-
-     }
-
-
-
-     public function gpa(Request $request,$school_username)
-     {
-
-        $query = Gpalist::query();
-        $query->with('gpaCategory'); 
-        $query->where('school_username', $school_username);
-
-    $filters = [
-        'viewById' => 'id',
-        'session_year' => 'session_year',
-        'gpa_category_id' => 'gpa_category_id',
-    ];
-
-      foreach ($filters as $requestKey => $dbColumn) {
-         if (is_int($requestKey)) $requestKey = $dbColumn;
-         if ($request->filled($requestKey)) {
-             $query->where($dbColumn, $request->$requestKey);
-          }
-       }
-   
-      if ($request->has('search')) {
-          $search = $request->search;
-          $query->where(function ($q) use ($search) {
-               $q->where('session_year', 'like', "%$search%")
-                 ->orWhere('status', 'like', "%$search%");
-              });
-         }
-
-       if ($request->has('status')) {
-           $query->where('status', $request->status);
-         }
-
-        $sortField = $request->get('sortField', 'id');
-        $sortDirection = $request->get('sortDirection', 'asc');
-        $query->orderBy($sortField, $sortDirection);
-
-        $perPage = (int) $request->input('perPage', 10);
-        $page = (int) $request->input('page', 1);
-       
-        $result = $query->paginate($perPage, ['*'], 'page', $page);
-
-        return response()->json([
-             'data' => $result->items(),
-             'total' => $result->total(),
-             'per_page' => $result->perPage(),
-             'current_page' => $result->currentPage(),
-             'last_page' => $result->lastPage(),
-        ]);
-        
-     }
-
 
 
        public function page_category(Request $request,$school_username)
@@ -419,46 +331,5 @@ class WebApiController extends Controller
       
      }
 
-
-   public function student_list(Request $request, $school_username){
-
-       //Enrollment List 
-               $query = Enroll::query();
-               $query->join('students','enrolls.student_id','=','students.id');
-               $query->where('enrolls.school_username', $school_username);
-               $query->where('enrolls.runing_enroll_status', 1);
-               $query->with([
-                  'sessionyear:id,sessionyear_name',
-                  'programyear:id,programyear_name',
-                  'level:id,level_name,level_category',
-                  'faculty:id,faculty_name',
-                  'department:id,department_name',
-                  'section:id,section_name',
-               ]);
-            
-               $query->select(
-                    'enrolls.enroll_group',
-                    DB::raw('COUNT(enrolls.id) as total_student'),
-                    DB::raw('MAX(enrolls.runing_enroll_status) as runing_enroll_status'),
-                    DB::raw('SUM(CASE WHEN students.gender = "Male" THEN 1 ELSE 0 END) as total_male'),
-                    DB::raw('SUM(CASE WHEN students.gender = "Female" THEN 1 ELSE 0 END) as total_female'),
-                    DB::raw('MAX(enrolls.sessionyear_id) as sessionyear_id'),
-                    DB::raw('MAX(enrolls.programyear_id) as programyear_id'),
-                    DB::raw('MAX(enrolls.level_id) as level_id'),
-                    DB::raw('MAX(enrolls.faculty_id) as faculty_id'),
-                    DB::raw('MAX(enrolls.department_id) as department_id'),
-                    DB::raw('MAX(enrolls.section_id) as section_id'),
-                )->groupBy('enrolls.enroll_group'); // Important: include any selected non-aggregates here
-
-                $sortField = $request->get('sortField', 'enrolls.enroll_group'); // sortField should match the alias or actual column name in select
-                $sortDirection = $request->get('sortDirection', 'asc');
-                $query->orderBy($sortField, $sortDirection);
-
-                $enroll_list = $query->get();
-
-               return response()->json([
-                   'data' => $enroll_list,
-               ]);
-           }
 
 }
