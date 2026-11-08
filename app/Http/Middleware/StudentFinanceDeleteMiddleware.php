@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class StudentFinanceDeleteMiddleware
+{
+    /**
+     * Handle an incoming request.
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $school_username = $request->route('school_username');
+
+        if (!user()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'User not authenticated',
+            ], 401);
+        }
+
+        $roleType = user()->user_role->role_type;
+        $hasSettingAccess = user()->school_setting_access === 'Yes';
+
+        // Supperadmin: access anytime
+        if ($roleType === 'Supperadmin') {
+            return $next($request);
+        }
+
+        // Manager: when school_setting_access is Yes
+        if ($roleType === 'Manager' && $hasSettingAccess) {
+            return $next($request);
+        }
+
+        // Agent: school assign match + school_setting_access is Yes
+        if ($roleType === 'Agent' && $hasSettingAccess && agent_has_school_access($school_username)) {
+            return $next($request);
+        }
+
+        // School: username match + school.table_row_delete_access is Yes
+        if (
+            $roleType === 'School'
+            && user()->username === $school_username
+            && user()->school?->table_row_delete_access === 1
+        ) {
+            return $next($request);
+        }
+
+
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Forbidden: You are not authorized to perform this action.',
+        ], 403);
+    }
+}
