@@ -27,10 +27,6 @@ class ManagerResource extends JsonResource
             'status' => $this->user->status,
             'school_edit_access' => $this->user->school_edit_access,
             'school_setting_access' => $this->user->school_setting_access,
-            'invoice_access' => $this->user->invoice_access,
-            'agent_access' => $this->user->agent_access,
-            'sms_access' => $this->user->sms_access,
-            'web_access' => $this->user->web_access,
             'role_tye' => $this->role_type,   
         ];
     }

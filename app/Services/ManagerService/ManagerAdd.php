@@ -24,10 +24,6 @@ class ManagerAdd
                 'profile_picture' => 'image|mimes:jpeg,png,jpg|max:600',
                 'school_edit_access' => 'nullable|in:Yes,No',
                 'school_setting_access' => 'nullable|in:Yes,No',
-                'invoice_access' => 'nullable|in:Yes,No',
-                'agent_access' => 'nullable|in:Yes,No',
-                'sms_access' => 'nullable|in:Yes,No',
-                'web_access' => 'nullable|in:Yes,No',
             ]);
 
             if ($validator->fails()) {
@@ -47,10 +43,6 @@ class ManagerAdd
             $user->username = $request->username;
             $user->school_edit_access = $request->school_edit_access ?? 'No';
             $user->school_setting_access = $request->school_setting_access ?? 'No';
-            $user->invoice_access = $request->invoice_access ?? 'No';
-            $user->agent_access = $request->agent_access ?? 'No';
-            $user->sms_access = $request->sms_access ?? 'No';
-            $user->web_access = $request->web_access ?? 'No';
 
             if ($request->hasfile('profile_picture')) {
                 $user->profile_picture = $this->uploadFile($request->file('profile_picture'), 'profile_picture');

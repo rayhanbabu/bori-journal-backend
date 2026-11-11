@@ -9,14 +9,19 @@ class SchoolProfile
 {
     public function handle(Request $request, $school_username)
     {
-        $query = School::query();
-        $query->where('school_username', $school_username);
-        $query->with(
-            'user:id,name,email,phone,username,profile_picture,status,alternative_phone,secondary_email',
-            'currentSessionyear:id,sessionyear_name',
-            'currentProgramyear:id,programyear_name'
-        );
-        $data = $query->first();
+        $data = School::query()
+            ->whereHas('user', function ($q) use ($school_username) {
+                $q->where('username', $school_username);
+            })
+            ->with('user:id,name,email,phone,username,profile_picture,alternative_phone,secondary_email')
+            ->first();
+
+        if (!$data) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'School not found',
+            ], 404);
+        }
 
         return response()->json([
             'status' => 'success',

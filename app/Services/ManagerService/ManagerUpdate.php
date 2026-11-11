@@ -23,10 +23,6 @@ class ManagerUpdate
                 'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg|max:600',
                 'school_edit_access' => 'nullable|in:Yes,No',
                 'school_setting_access' => 'nullable|in:Yes,No',
-                'invoice_access' => 'nullable|in:Yes,No',
-                'agent_access' => 'nullable|in:Yes,No',
-                'sms_access' => 'nullable|in:Yes,No',
-                'web_access' => 'nullable|in:Yes,No',
             ]);
             
 
@@ -43,10 +39,6 @@ class ManagerUpdate
             $role->user->phone = $request->phone;
             $role->user->school_edit_access = $request->school_edit_access ?? $role->user->school_edit_access;
             $role->user->school_setting_access = $request->school_setting_access ?? $role->user->school_setting_access;
-            $role->user->invoice_access = $request->invoice_access ?? $role->user->invoice_access;
-            $role->user->agent_access = $request->agent_access ?? $role->user->agent_access;
-            $role->user->sms_access = $request->sms_access ?? $role->user->sms_access;
-            $role->user->web_access = $request->web_access ?? $role->user->web_access;
 
             if ($request->hasFile('profile_picture')) {
                 $this->handleProfilePictureUpload($request, $role);

@@ -21,15 +21,9 @@ return new class extends Migration
             $table->string('school_username'); // Foreign Key
             $table->foreign('school_username')->references('username')->on('users');
 
-            $table->unsignedBigInteger('religion_id'); // Foreign Key
-            $table->foreign('religion_id')->references('id')->on('religions');
 
             $table->unsignedBigInteger('designation_id'); // Foreign Key
             $table->foreign('designation_id')->references('id')->on('designations');
-
-            $table->foreignId('level_id')->nullable()->constrained('levels')->onDelete('set null');
-            $table->foreignId('faculty_id')->nullable()->constrained('faculties')->onDelete('set null');
-            $table->foreignId('department_id')->nullable()->constrained('departments')->onDelete('set null');
 
 
             $table->enum('gender',['Male','Female','Other'])->default('Male');

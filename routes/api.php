@@ -2,7 +2,6 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\SchoolDashboardController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -22,7 +21,4 @@ use App\Http\Controllers\SchoolDashboardController;
     require __DIR__.'/employee.php';
     require __DIR__.'/website_content.php';
     require __DIR__.'/manager_website_content.php';
-
-   Route::middleware('auth:sanctum')->group(function () {
-        Route::get('/{school_username}/school-dashboard', [SchoolDashboardController::class, 'school_dashboard']);
-    });
+    require __DIR__.'/setting.php';

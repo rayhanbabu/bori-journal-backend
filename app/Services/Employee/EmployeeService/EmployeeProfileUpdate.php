@@ -42,6 +42,9 @@ class EmployeeProfileUpdate
                 'email' => 'required|unique:users,email,' . $employee->user_id,
                 'phone' => 'required|unique:users,phone,' . $employee->user_id,
                 'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg|max:600',
+                'dob' => 'nullable|date',
+                'gender' => 'nullable|in:Male,Female,Other',
+                'blood_group' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
             ]);
 
             if ($validator->fails()) {
@@ -67,9 +70,8 @@ class EmployeeProfileUpdate
 
 
             $employee->dob = $request->dob;
-            $employee->gender = $request->gender;
-            $employee->blood_group = $request->blood_group;
-            $employee->religion_id = $request->religion_id;
+            $employee->gender = $request->gender ?? $employee->gender;
+            $employee->blood_group = $request->blood_group ?? $employee->blood_group;
 
             if ($request->hasFile('profile_picture')) {
                 $this->handleProfilePictureUpload($request, $employee);

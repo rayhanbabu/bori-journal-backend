@@ -35,11 +35,7 @@ public function handle(Request $request)
             $query->whereIn('schools.school_username', $schoolUsernames);
           }
 
-         if($user_auth->user_role->role_type=='Manager' || $user_auth->user_role->role_type=='Supperadmin'){
-                if ($request->has('agent_user_id')) {
-                    $query->where('agent_user_id', $request->agent_user_id);
-               }
-          }
+        
             
         // Search
         if ($request->has('search')) {
@@ -53,14 +49,7 @@ public function handle(Request $request)
                             ->orWhere('email', 'like', "%$search%")
                             ->orWhere('phone', 'like', "%$search%")
                             ->orWhere('username', 'like', "%$search%");
-                    })
-                    ->orWhereHas('agent', function ($q) use ($search) {
-                        $q->where('name', 'like', "%$search%")
-                            ->orWhere('username', 'like', "%$search%");
                     });
-
-
-
             });
         }
 

@@ -17,7 +17,7 @@ use App\Http\Controllers\SocialAuthController;
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/user', [AuthController::class, 'user']);
         Route::get('/employee/permission-access', [AuthController::class, 'permission_access']);
-        Route::get('/{school_user}/school-profile', [AuthController::class, 'school_profile']);
+        Route::get('/{school_username}/school-profile', [AuthController::class, 'school_profile']);
         Route::middleware('SettingMiddleware:{school_username}')->group(function () {
             Route::post('/{school_username}/school-counter-update', [AuthController::class, 'school_counter_update']);
         });

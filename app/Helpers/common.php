@@ -22,7 +22,7 @@ use App\Models\Courseuser;
             $userId = Auth::id(); // Get current user ID
             return Cache::remember("user_info_{$userId}", now()->addMinutes(10), function () use ($userId) {
                 return User::where('status',1)->with('user_role')->with('agent.schoolassigns')->with('school')->with('employee.school_info.school')
-                 ->with('student.school_info.school')->with('alumni.school_info.school')->with('permissions')->find($userId);
+                ->with('permissions')->find($userId);
               });
         }
 

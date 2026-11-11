@@ -25,7 +25,6 @@ class SchoolAdminUpdate
                  'full_address' => 'required',
                  'short_address' => 'required',
                  'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg|max:600',
-                 'agent_user_id' => 'nullable|exists:users,id',
                  'expired_date' => 'nullable|date',
                  'roster_access' => 'nullable|in:Single,Both',
                  'convert_mark_access' => 'nullable|in:Yes,No',
@@ -54,8 +53,6 @@ class SchoolAdminUpdate
             $school->full_address = $request->full_address;
             $school->short_address = $request->short_address;
             $school->eiin = $request->eiin;
-            $school->agent_user_id = $request->agent_user_id ;
-           
 
             $school->bangla_address = $request->bangla_address;
             $school->office_time = $request->office_time;

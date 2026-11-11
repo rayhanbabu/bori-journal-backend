@@ -58,10 +58,12 @@ class Kernel extends HttpKernel
 
     protected $middlewareAliases = [
          'ApiKeyMiddleware' => \App\Http\Middleware\ApiKeyMiddleware::class,
+         'PayrollMiddleware' => \App\Http\Middleware\PayrollMiddleware::class,
+         'PayrollReadMiddleware' => \App\Http\Middleware\PayrollReadMiddleware::class,
+         'PermissionMiddleware' => \App\Http\Middleware\PermissionMiddleware::class,
+         'ContactUsMiddleware' => \App\Http\Middleware\ContactUsMiddleware::class,
          'WebsiteContentMiddleware' => \App\Http\Middleware\WebsiteContentMiddleware::class,
          'AttendanceReadMiddleware' => \App\Http\Middleware\AttendanceReadMiddleware::class,
-         'PayrolReadlMiddleware' => \App\Http\Middleware\PayrolReadlMiddleware::class,
-         'PayrollMiddleware' => \App\Http\Middleware\PayrollMiddleware::class,
          'SettingMiddleware' => \App\Http\Middleware\SettingMiddleware::class,
          'SupperManagerAgent' => \App\Http\Middleware\SupperManagerAgent::class,
          'SupperManager' => \App\Http\Middleware\SupperManager::class,

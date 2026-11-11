@@ -75,62 +75,11 @@ class SchoolAdminAdd
             $school->full_address = $request->full_address;
             $school->short_address = $request->short_address;
             $school->bangla_address = $request->bangla_address;
-            $school->office_time = $request->office_time;
-            $school->map_link = $request->map_link;
-            $school->domain_name = $request->domain_name;
-            $school->expired_date = $request->expired_date;
-            $school->remark = $request->remark;
+     
 
 
-            $school->student_access = $request->student_access;
-            $school->employee_access = $request->employee_access;
-            $school->setting_access = $request->setting_access;
-            $school->attendance_access = $request->attendance_access;
-            $school->institution_finance_access = $request->institution_finance_access;
-            $school->student_fee_access = $request->student_fee_access;
-            $school->result_access = $request->result_access;
-            $school->website_access = $request->website_access;
-            $school->payment_online_access = $request->payment_online_access;
-            $school->payment_cash_access = $request->payment_cash_access;
-            $school->payment_bank_access = $request->payment_bank_access;
-            $school->fill_input_access = $request->fill_input_access;
-
-            $school->attendance_subject = $request->attendance_subject;
-            $school->attendance_update_day = $request->attendance_update_day;
-
-            $school->student_login_access = $request->student_login_access;
-            $school->employee_login_access = $request->employee_login_access;
-
-
-                $school->counter_name1 = $request->counter_name1;
-                $school->counter1 = $request->counter1;
-                $school->counter_name2 = $request->counter_name2;
-                $school->counter2 = $request->counter2;
-                $school->counter_name3 = $request->counter_name3;
-                $school->counter3 = $request->counter3;
-                $school->counter_name4 = $request->counter_name4;
-                $school->counter4 = $request->counter4;
-
-               
-
-                   $school->section_merit_label= $request->section_merit_label;
-                   $school->section_merit_status= $request->section_merit_status;
-                   $school->class_merit_label= $request->class_merit_label;
-                   $school->class_merit_status= $request->class_merit_status;
-                   $school->language_type= $request->language_type;
-                   $school->web_gpa_page_status= $request->web_gpa_page_status;
-
-               $school->designation1 = $request->designation1;
-               $school->designation2 = $request->designation2;
-
-               $school->admin_url = $request->admin_url;
-               $school->sms_cost = $request->sms_cost;
-               $school->roster_access = $request->roster_access ;
-               $school->convert_mark_access = $request->convert_mark_access ?? 'No';
-               $school->combined_result_access = $request->combined_result_access ?? 'No';
-               $school->payroll_access = $request->payroll_access ?? 'No';
-               $school->attendance_time = $request->attendance_time ?? 'Software';
-            
+       
+         
             $school->save();
 
             DB::commit();

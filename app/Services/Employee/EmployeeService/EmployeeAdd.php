@@ -2,15 +2,11 @@
 
 namespace App\Services\Employee\EmployeeService;
 
-use App\Models\Deviceuser;
 use App\Models\Employee;
 use App\Models\User;
 use App\Models\User_role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Exception;
-use Illuminate\Validation\Rule;
 
 class EmployeeAdd
 {
@@ -25,23 +21,18 @@ class EmployeeAdd
 
               $validator = validator($request->all(), [
                  'english_name' => 'required',
-                 'bangla_name' => 'nullable|string',
+                 'bangla_name' => 'required|string',
                  'phone' => 'required|unique:users,phone',
-                 'email' => 'email|unique:users,email',
+                 'email' => 'required|email|unique:users,email',
                  'password' => 'required|string|min:6',
                  'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg|max:600',
                  'document' => 'nullable|file|mimes:pdf|max:5120',
-                 'religion_id' => 'nullable|integer|exists:religions,id',                
-                 'gender' => 'nullable|string',
-                 'workplace_id' => 'nullable|integer|exists:workplaces,id',
-                 'unit_id' => 'nullable|integer|exists:units,id',
-                 'subunit_id' => 'nullable|integer|exists:subunits,id',
-                 'designation_id' => 'nullable|integer|exists:designations,id',
-                 'leavepolicy_id' => 'nullable|integer|exists:leavepolicies,id',
-                 'shift_id' => 'nullable|integer|exists:shifts,id',
-                 'device_user_id' => 'nullable|integer|unique:deviceusers,device_user_id,NULL,id,school_username,' . $request->school_username,
-                 'serial' => 'nullable|integer|unique:employees,serial,NULL,id,school_username,' . $request->school_username,
-                     
+                 'designation_id' => 'required|integer|exists:designations,id',
+                 'gender' => 'nullable|in:Male,Female,Other',
+                 'relationship' => 'nullable|in:Married,Unmarried',
+                 'blood_group' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
+                 'joining_date' => 'nullable|date',
+                 'dob' => 'nullable|date',
             ]);
 
             if($validator->fails()) {
@@ -50,9 +41,6 @@ class EmployeeAdd
                      'errors' => $validator->errors(),
                  ], 422);
              }
-
-           
-         
 
             $user = new User();
             $user->name = $request->english_name;
@@ -76,12 +64,12 @@ class EmployeeAdd
             $Employee = new Employee();
             $Employee->user_id = $user->id;
             $Employee->school_username = $request->school_username;
+            $Employee->designation_id = $request->designation_id;
             $Employee->bangla_name = $request->bangla_name;
             $Employee->english_name = $request->english_name;
-            $Employee->gender= $request->gender;
-            $Employee->religion_id = $request->religion_id;
-            $Employee->relationship = $request->relationship;
-            $Employee->blood_group = $request->blood_group;
+            $Employee->gender = $request->gender ?? 'Male';
+            $Employee->relationship = $request->relationship ?? 'Unmarried';
+            $Employee->blood_group = $request->blood_group ?? 'A+';
             $Employee->joining_date = $request->joining_date;
             $Employee->index_number = $request->index_number;
             $Employee->tin_number = $request->tin_number;
@@ -98,13 +86,6 @@ class EmployeeAdd
                 $Employee->document = $this->uploadFile($request->file('document'), 'document');
             }
 
-            $Employee->workplace_id = $request->workplace_id;
-            $Employee->unit_id = $request->unit_id;
-            $Employee->subunit_id = $request->subunit_id;
-            $Employee->designation_id = $request->designation_id;
-            $Employee->leavepolicy_id = $request->leavepolicy_id;
-            $Employee->shiftgroup_id = $request->shiftgroup_id;
-
             $Employee->account_name = $request->account_name;
             $Employee->account_number = $request->account_number;
             $Employee->bank_name = $request->bank_name;
@@ -112,21 +93,8 @@ class EmployeeAdd
             $Employee->swift_code = $request->swift_code;
             $Employee->routing_number = $request->routing_number;
 
-            $Employee->employee_type = $request->employee_type;
-
-            $Employee->serial = $request->serial;
-
-            $Employee->created_by = $user_auth->id; 
+            $Employee->created_by = $user_auth->id;
             $Employee->save();
-
-            if ($request->filled('device_user_id')) {
-                Deviceuser::create([
-                    'school_username' => $request->school_username,
-                    'device_user_id' => (int) $request->device_user_id,
-                    'user_type' => 'Employee',
-                    'user_id' => $user->id,
-                ]);
-            }
 
             DB::commit();
 
@@ -136,7 +104,7 @@ class EmployeeAdd
 
          } catch (\Exception $e) {
               DB::rollback();
-           
+
               return response()->json([
                   'message' => 'Failed to Add ',
                   'error' => $e->getMessage(),
@@ -150,6 +118,5 @@ class EmployeeAdd
         $file->move(public_path('uploads/admin'), $fileName);
         return $fileName;
     }
- 
 
   }

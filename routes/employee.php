@@ -19,7 +19,7 @@ use App\Http\Controllers\SchoolPanel\Employee\EmployeefileController;
          
      });
 
-      Route::middleware('PayrolReadlMiddleware:{school_username}')->group(function () {
+      Route::middleware('PayrollReadMiddleware:{school_username}')->group(function () {
 
              Route::get('/{school_username}/employee', [EmployeeController::class, 'employee']);
              Route::get('/{school_username}/employeefile', [EmployeefileController::class, 'employeefile']);

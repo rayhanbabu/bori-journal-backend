@@ -13,7 +13,7 @@ class ManagerList
     {
         $query = User_role::query();
         $query->where('role_type', 'Manager');
-        $query->select('user_roles.*')->with('user:id,name,email,phone,username,profile_picture,status,school_edit_access,school_setting_access,invoice_access,agent_access,sms_access,web_access');
+        $query->select('user_roles.*')->with('user:id,name,email,phone,username,profile_picture,status,school_edit_access,school_setting_access');
 
 
         // Search
