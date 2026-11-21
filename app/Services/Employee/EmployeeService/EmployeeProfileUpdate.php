@@ -31,20 +31,12 @@ class EmployeeProfileUpdate
             }
 
             $validator = validator($request->all(), [
-                'english_name' => 'required',
-                'bangla_name' => 'required',
-                'father_name' => 'nullable|string',
-                'mother_name' => 'nullable|string',
-                'present_address' => 'nullable|string',
-                'permanent_address' => 'nullable|string',
-                'biography' => 'nullable|string',
-                'biography_bn' => 'nullable|string',
-                'email' => 'required|unique:users,email,' . $employee->user_id,
+                'title' => 'nullable|string|max:255',
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|unique:users,email,' . $employee->user_id,
                 'phone' => 'required|unique:users,phone,' . $employee->user_id,
                 'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg|max:600',
-                'dob' => 'nullable|date',
-                'gender' => 'nullable|in:Male,Female,Other',
-                'blood_group' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
+                'country' => 'nullable|string|max:255',
             ]);
 
             if ($validator->fails()) {
@@ -54,24 +46,14 @@ class EmployeeProfileUpdate
                 ], 422);
             }
 
-            $employee->user->name = $request->english_name;
+            $employee->user->name = $request->name;
             $employee->user->email = $request->email;
             $employee->user->phone = $request->phone;
 
-            $employee->bangla_name = $request->bangla_name;
-            $employee->english_name = $request->english_name;
-            $employee->father_name = $request->father_name;
-            $employee->mother_name = $request->mother_name;
-            $employee->present_address = $request->present_address;
-            $employee->permanent_address = $request->permanent_address;
-            $employee->biography = $request->biography;
-            $employee->biography_bn = $request->biography_bn;
+            $employee->title = $request->title;
+            $employee->name = $request->name;
+            $employee->country = $request->country;
             $employee->updated_by = $user_auth->id;
-
-
-            $employee->dob = $request->dob;
-            $employee->gender = $request->gender ?? $employee->gender;
-            $employee->blood_group = $request->blood_group ?? $employee->blood_group;
 
             if ($request->hasFile('profile_picture')) {
                 $this->handleProfilePictureUpload($request, $employee);

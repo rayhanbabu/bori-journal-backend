@@ -11,20 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('employeefiles', function (Blueprint $table) {
+        Schema::create('universities', function (Blueprint $table) {
             $table->id();
-
             $table->string('school_username'); // Foreign Key
             $table->foreign('school_username')->references('username')->on('users');
 
-            $table->unsignedBigInteger('employee_id');
-            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->string('university_name');
+            $table->integer('serial')->nullable();
+            $table->boolean('status')->default(true);
 
-            $table->string('file')->nullable();
-
-            $table->string('file_name')->nullable();
-
+            $table->foreignId('created_by')->constrained('users')->onDelete('cascade');
+            $table->foreignId('updated_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamps();
+
+            $table->unique(['school_username', 'university_name']);
         });
     }
 
@@ -33,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('employeefiles');
+        Schema::dropIfExists('universities');
     }
 };

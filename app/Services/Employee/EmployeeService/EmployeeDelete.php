@@ -14,11 +14,10 @@ class EmployeeDelete
     {
         DB::beginTransaction();
         try {
-            $Employee = Employee::findOrFail($employee_id);
+            $Employee = Employee::where('school_username', $school_username)->findOrFail($employee_id);
 
             $user = User::findOrFail($Employee->user_id);
             $this->deleteImage($user->profile_picture);
-            $this->deleteImage($Employee->document);
 
             // Delete user role
             User_role::where('user_id', $Employee->user_id)->delete();

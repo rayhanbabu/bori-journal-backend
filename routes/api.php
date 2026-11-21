@@ -22,3 +22,5 @@ use Illuminate\Support\Facades\Route;
     require __DIR__.'/website_content.php';
     require __DIR__.'/manager_website_content.php';
     require __DIR__.'/setting.php';
+    require __DIR__.'/author.php';
+    require __DIR__.'/submission.php';

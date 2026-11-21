@@ -16,9 +16,7 @@ public function handle(Request $request,$school_username) {
 
     $filters = [
         'designation_id',
-        'gender',
-        'blood_group',
-        'relationship',
+        'country',
         'viewById' => 'id',
     ];
 
@@ -32,23 +30,14 @@ public function handle(Request $request,$school_username) {
       if ($request->has('search')) {
           $search = $request->search;
           $query->where(function ($q) use ($search) {
-               $q->where('bangla_name', 'like', "%$search%")
-                 ->orWhere('english_name', 'like', "%$search%")
-                 ->orWhere('index_number', 'like', "%$search%")
-                 ->orWhere('tin_number', 'like', "%$search%")
-                 ->orWhere('father_name', 'like', "%$search%")
-                 ->orWhere('mother_name', 'like', "%$search%")
-                 ->orWhere('spouse_name', 'like', "%$search%")
-                 ->orWhere('present_address', 'like', "%$search%")
-                 ->orWhere('biography', 'like', "%$search%")
-                 ->orWhere('biography_bn', 'like', "%$search%")
+               $q->where('name', 'like', "%$search%")
+                 ->orWhere('title', 'like', "%$search%")
+                 ->orWhere('country', 'like', "%$search%")
                  ->orWhereHas('user', function ($q) use ($search) {
-                     $q->where('name', 'like', "%$search%")
-                        ->orWhere('email', 'like', "%$search%")
+                     $q->where('email', 'like', "%$search%")
                         ->orWhere('phone', 'like', "%$search%")
                         ->orWhere('username', 'like', "%$search%");
                  });
-
               });
          }
 
@@ -58,6 +47,7 @@ public function handle(Request $request,$school_username) {
 
         $perPage = (int) $request->input('perPage', 10);
         $page = (int) $request->input('page', 1);
+        $perPage = ($perPage > 100) ? 100 : $perPage; // Max 100 per page
 
         $result = $query->paginate($perPage, ['*'], 'page', $page);
 
