@@ -25,4 +25,10 @@ class Reviewer extends Model
     {
         return $this->belongsTo(Articletype::class);
     }
+
+    // Review assignments of this reviewer (submissionreviewers.reviewer_author_id = reviewers.author_id)
+    public function assignments()
+    {
+        return $this->hasMany(Submissionreviewer::class, 'reviewer_author_id', 'author_id');
+    }
 }

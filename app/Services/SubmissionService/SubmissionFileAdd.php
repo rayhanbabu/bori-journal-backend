@@ -4,6 +4,7 @@ namespace App\Services\SubmissionService;
 
 use App\Models\Submission;
 use App\Models\Submissionfile;
+use App\Models\Submissionreviewer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +28,13 @@ class SubmissionFileAdd
         'Manuscript' => 'AnyManuscript',
         'Manuscript1' => 'AnyManuscript1',
         'Manuscript2' => 'AnyManuscript2',
+    ];
+
+    // Revised manuscripts: allowed only after a review of this step is forwarded
+    // to the author (submissionreviewers.editor_status1 = ForwardToAuthor)
+    public const REVISION_STEP = [
+        'Manuscript1' => 1,
+        'Manuscript2' => 2,
     ];
 
     // Categories that may hold several files; every other category keeps one
@@ -79,7 +87,22 @@ class SubmissionFileAdd
             ], 404);
         }
 
-        if ($submission->submission_status !== 'Draft') {
+        $revisionStep = self::REVISION_STEP[$request->file_category] ?? null;
+
+        if ($revisionStep) {
+            // Revised manuscript: only after a review of its step is forwarded to the author
+            $isForwarded = Submissionreviewer::where('submission_id', $submission->id)
+                ->where('review_step', $revisionStep)
+                ->where('editor_status1', 'ForwardToAuthor')
+                ->exists();
+
+            if (!$isForwarded) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => "{$request->file_category} can only be uploaded after a step {$revisionStep} review is forwarded to you",
+                ], 403);
+            }
+        } elseif ($submission->submission_status !== 'Draft') {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Files can only be added to a draft submission',

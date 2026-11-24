@@ -20,6 +20,12 @@ class SubmissionList
                     $q->select('id', 'submission_id', 'file_category', 'file_name', 'file_title', 'created_at')
                         ->orderBy('id');
                 },
+                // hasMany: co-authors with their contribution
+                'authors' => function ($q) {
+                    $q->select('id', 'submission_id', 'author_id', 'name', 'email', 'institution', 'contribution_id')
+                        ->with('contribution:id,contribution_name')
+                        ->orderBy('id');
+                },
             ])
             ->withCount('files')
             ->where('school_username', $school_username)

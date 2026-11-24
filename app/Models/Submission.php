@@ -29,4 +29,15 @@ class Submission extends Model
     {
         return $this->hasMany(Submissionfile::class);
     }
+
+    public function authors()
+    {
+        return $this->hasMany(Submissionauthor::class);
+    }
+
+    // Reviewer assignments (all review steps)
+    public function reviewers()
+    {
+        return $this->hasMany(Submissionreviewer::class);
+    }
 }
