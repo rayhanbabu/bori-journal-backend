@@ -42,6 +42,15 @@ class SchoolAdminResource extends JsonResource
             'combined_result_access' => $this->combined_result_access,
             'payroll_access' => $this->payroll_access,
             'attendance_time' => $this->attendance_time,
+            'bangla_address' => $this->bangla_address,
+            'current_volume_id' => $this->current_volume_id,
+            'current_volume_name' => $this->currentVolume?->volume_name,
+            'current_issue_id' => $this->current_issue_id,
+            'current_issue_name' => $this->currentIssue?->issue_name,
+            'issn' => $this->issn,
+            'doi' => $this->doi,
+            'deadline' => $this->deadline?->format('Y-m-d'),
+            'application_status' => $this->application_status,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
         ];
     }

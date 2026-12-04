@@ -10,7 +10,9 @@ use App\Models\School;
 use App\Models\Pagecategory;
 use App\Models\Employee;
 use App\Models\Designation;
-use App\Models\Unit;
+use App\Models\Volume;
+use App\Models\Issue;
+use App\Models\Archive;
 
 
 
@@ -156,25 +158,11 @@ class WebApiController extends Controller
 
                     $query = Employee::with([
                          'user:id,name,email,phone,username,profile_picture,status',
-                         'religion:id,religion_name',
-                          'workplace:id,workplace_name',
-                          'unit:id,unit_name',
-                          'subunit:id,subunit_name',
                          'designation:id,designation_name,designation_bangla_name,designation_status',
-                         'employeefiles:id,employee_id,file,file_name',
                     ])->where('school_username', $school_username);
-                         
-                    $query->where('school_username', $school_username);
 
                     $filters = [
                          'designation_id',
-                         'religion_id',
-                         'workplace_id',
-                         'unit_id',
-                         'subunit_id',
-                         'employee_type',
-                         'leavepolicy_id',
-                         'sectionyear_id',
                          'viewById' => 'id'
                     ];
 
@@ -188,14 +176,9 @@ class WebApiController extends Controller
                     if ($request->has('search')) {
                          $search = $request->search;
                          $query->where(function ($q) use ($search) {
-                              $q->where('bangla_name', 'like', "%$search%")
-                              ->orWhere('english_name', 'like', "%$search%")
-                              ->orWhere('index_number', 'like', "%$search%")
-                              ->orWhere('tin_number', 'like', "%$search%")
-                              ->orWhere('father_name', 'like', "%$search%")
-                              ->orWhere('mother_name', 'like', "%$search%")
-                              ->orWhere('spouse_name', 'like', "%$search%")
-                              ->orWhere('present_address', 'like', "%$search%")
+                              $q->where('name', 'like', "%$search%")
+                              ->orWhere('title', 'like', "%$search%")
+                              ->orWhere('country', 'like', "%$search%")
                               ->orWhereHas('user', function ($q) use ($search) {
                                    $q->where('name', 'like', "%$search%")
                                    ->orWhere('email', 'like', "%$search%")
@@ -212,13 +195,16 @@ class WebApiController extends Controller
                          });
                     }
 
-                    $sortField = $request->get('sortField', 'serial');
-                    $sortDirection = $request->get('sortDirection', 'asc');
+                    // Sorting (only real columns)
+                    $allowedSortFields = ['id', 'name', 'title', 'designation_id', 'created_at'];
+                    $sortField = in_array($request->get('sortField'), $allowedSortFields, true) ? $request->get('sortField') : 'id';
+                    $sortDirection = strtolower($request->get('sortDirection', 'asc')) === 'desc' ? 'desc' : 'asc';
                     $query->orderBy($sortField, $sortDirection);
 
                     $perPage = (int) $request->input('perPage', 10);
                     $page = (int) $request->input('page', 1);
-                    
+                    $perPage = ($perPage > 100) ? 100 : max($perPage, 1); // 1 to 100 per page
+
                     $result = $query->paginate($perPage, ['*'], 'page', $page);
 
                     return response()->json([
@@ -230,6 +216,160 @@ class WebApiController extends Controller
                     ]);
 
        }
+
+
+     // Public: active volumes of this journal
+     public function volume(Request $request, $school_username)
+     {
+          $query = Volume::select('id', 'volume_name', 'serial')
+               ->where('school_username', $school_username)
+               ->where('status', 1);
+
+          // Search
+          if ($request->filled('search')) {
+               $query->where('volume_name', 'like', '%' . $request->search . '%');
+          }
+
+          // View By Id
+          if ($request->filled('viewById')) {
+               $query->where('id', $request->viewById);
+          }
+
+          // Sorting (only real columns): by serial, then id
+          $allowedSortFields = ['id', 'volume_name', 'serial'];
+          $sortField = in_array($request->get('sortField'), $allowedSortFields, true) ? $request->get('sortField') : 'serial';
+          $sortDirection = strtolower($request->get('sortDirection', 'asc')) === 'desc' ? 'desc' : 'asc';
+          $query->orderBy($sortField, $sortDirection)->orderBy('id', $sortDirection);
+
+          // Pagination
+          $perPage = (int) $request->input('perPage', 20);
+          $page = (int) $request->input('page', 1);
+          $perPage = ($perPage > 100) ? 100 : max($perPage, 1); // 1 to 100 per page
+
+          $result = $query->paginate($perPage, ['*'], 'page', $page);
+
+          return response()->json([
+               'data' => $result->items(),
+               'total' => $result->total(),
+               'current_page' => $result->currentPage(),
+               'last_page' => $result->lastPage(),
+               'per_page' => $result->perPage(),
+          ]);
+     }
+
+
+     // Public: active issues of this journal
+     public function issue(Request $request, $school_username)
+     {
+          $query = Issue::select('id', 'issue_name', 'serial')
+               ->where('school_username', $school_username)
+               ->where('status', 1);
+
+          // Search
+          if ($request->filled('search')) {
+               $query->where('issue_name', 'like', '%' . $request->search . '%');
+          }
+
+          // View By Id
+          if ($request->filled('viewById')) {
+               $query->where('id', $request->viewById);
+          }
+
+          // Sorting (only real columns): by serial, then id
+          $allowedSortFields = ['id', 'issue_name', 'serial'];
+          $sortField = in_array($request->get('sortField'), $allowedSortFields, true) ? $request->get('sortField') : 'serial';
+          $sortDirection = strtolower($request->get('sortDirection', 'asc')) === 'desc' ? 'desc' : 'asc';
+          $query->orderBy($sortField, $sortDirection)->orderBy('id', $sortDirection);
+
+          // Pagination
+          $perPage = (int) $request->input('perPage', 20);
+          $page = (int) $request->input('page', 1);
+          $perPage = ($perPage > 100) ? 100 : max($perPage, 1); // 1 to 100 per page
+
+          $result = $query->paginate($perPage, ['*'], 'page', $page);
+
+          return response()->json([
+               'data' => $result->items(),
+               'total' => $result->total(),
+               'current_page' => $result->currentPage(),
+               'last_page' => $result->lastPage(),
+               'per_page' => $result->perPage(),
+          ]);
+     }
+
+
+     // Public: published articles of this journal
+     public function archive(Request $request, $school_username)
+     {
+          $query = Archive::select(
+                    'id', 'school_username', 'volume_id', 'issue_id', 'submission_id',
+                    'title', 'abstract', 'keywords', 'submission_file', 'page_number', 'publish_date'
+               )
+               ->with([
+                    'volume:id,volume_name',
+                    'issue:id,issue_name',
+                    // Public author list: no email
+                    'archiveauthors' => function ($q) {
+                         $q->select('id', 'submission_id', 'serial', 'name', 'institution', 'contribution_id')
+                              ->with('contribution:id,contribution_name')
+                              ->orderBy('serial')
+                              ->orderBy('id');
+                    },
+               ])
+               ->where('school_username', $school_username)
+               ->where('publish_status', 'Published');
+
+          // Search: title, keywords, author name
+          if ($request->filled('search')) {
+               $search = $request->search;
+               $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%$search%")
+                         ->orWhere('keywords', 'like', "%$search%")
+                         ->orWhereHas('archiveauthors', function ($q) use ($search) {
+                              $q->where('name', 'like', "%$search%");
+                         });
+               });
+          }
+
+          $filters = [
+               'volume_id',
+               'issue_id',
+               'viewById' => 'id',
+               'issue_id',
+               'volume_id',
+
+          ];
+
+          foreach ($filters as $requestKey => $dbColumn) {
+               if (is_int($requestKey)) $requestKey = $dbColumn;
+               if ($request->filled($requestKey)) {
+                    $query->where($dbColumn, $request->$requestKey);
+               }
+          }
+
+          // Sorting (only real columns): newest publish date first by default
+          $allowedSortFields = ['id', 'title', 'page_number', 'publish_date'];
+          $sortField = in_array($request->get('sortField'), $allowedSortFields, true) ? $request->get('sortField') : 'publish_date';
+          $sortDirection = in_array($request->get('sortField'), $allowedSortFields, true)
+               ? (strtolower($request->get('sortDirection', 'asc')) === 'desc' ? 'desc' : 'asc')
+               : 'desc';
+          $query->orderBy($sortField, $sortDirection)->orderBy('id', 'desc');
+
+          // Pagination
+          $perPage = (int) $request->input('perPage', 10);
+          $page = (int) $request->input('page', 1);
+          $perPage = ($perPage > 100) ? 100 : max($perPage, 1); // 1 to 100 per page
+
+          $result = $query->paginate($perPage, ['*'], 'page', $page);
+
+          return response()->json([
+               'data' => $result->items(),
+               'total' => $result->total(),
+               'current_page' => $result->currentPage(),
+               'last_page' => $result->lastPage(),
+               'per_page' => $result->perPage(),
+          ]);
+     }
 
 
      public function employee_designation(Request $request, $school_username){
@@ -282,54 +422,6 @@ class WebApiController extends Controller
      }
 
 
-     public function employee_unit(Request $request, $school_username){
-
-           $query = Unit::query();
-        $query->where('school_username', $school_username);
-    
-        // Search
-        if ($request->has('search')) {
-             $search = $request->search;
-             $query->where(function ($q) use ($search) {
-                $q->where('unit_name', 'like', "%$search%")
-                    ->orWhere('unit_status', 'like', "%$search%")
-                    ->orWhere('serial', 'like', "%$search%");
-             });
-         }
-
-        // Filter by status
-        if ($request->has('status')) {
-                $query->where('unit_status', $request->status);
-        }
-
-        // View By Id
-        if ($request->has('viewById')) {
-            $query->where('id', $request->viewById);
-        }
-
-        // Sorting
-        $sortField = $request->get('sortField', 'id');
-        $sortDirection = $request->get('sortDirection', 'asc');
-        $query->orderBy($sortField, $sortDirection);
-
-        // Pagination
-        $perPage = (int) $request->input('perPage', 20);
-        $page = (int) $request->input('page', 1);
-        $perPage = ($perPage > 100) ? 100 : $perPage; // Max 100 per page
-
-        // Apply pagination
-        $result = $query->paginate($perPage, ['*'], 'page', $page);
-
-        return response()->json([
-            'data' => $result->items(),
-            'total' => $result->total(),
-            'current_page' => $result->currentPage(),
-            'last_page' => $result->lastPage(),
-            'per_page' => $result->perPage(),
-                  
-         ]);
-      
-     }
 
 
 }

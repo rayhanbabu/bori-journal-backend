@@ -27,6 +27,12 @@ class School extends Model
         'attendance_time',
         'combined_pass_number_access',
         'organization_type',
+        'current_volume_id',
+        'current_issue_id',
+        'issn',
+        'doi',
+        'deadline',
+        'application_status',
     ];
 
 
@@ -36,7 +42,20 @@ class School extends Model
           'agent_user_id'=>'integer',
           'current_sessionyear_id'=>'integer',
           'current_programyear_id'=>'integer',
+          'current_volume_id'=>'integer',
+          'current_issue_id'=>'integer',
+          'deadline'=>'date:Y-m-d',
         ];
+
+    public function currentVolume()
+    {
+        return $this->belongsTo(Volume::class, 'current_volume_id');
+    }
+
+    public function currentIssue()
+    {
+        return $this->belongsTo(Issue::class, 'current_issue_id');
+    }
 
     public function user()
     {

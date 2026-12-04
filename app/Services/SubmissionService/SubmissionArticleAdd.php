@@ -2,6 +2,7 @@
 
 namespace App\Services\SubmissionService;
 
+use App\Models\School;
 use App\Models\Submission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,12 +33,18 @@ class SubmissionArticleAdd
             ], 422);
         }
 
+        // Current volume / issue of the journal (school)
+        $school = School::where('school_username', $school_username)
+            ->first(['id', 'current_volume_id', 'current_issue_id']);
+
         DB::beginTransaction();
         try {
             $model = new Submission();
             $model->school_username = $school_username;
             $model->author_id = $author->id;
             $model->articletype_id = (int) $request->articletype_id;
+            $model->volume_id = $school?->current_volume_id;
+            $model->issue_id = $school?->current_issue_id;
             $model->submission_status = 'Draft';
             $model->save();
 
@@ -48,6 +55,8 @@ class SubmissionArticleAdd
                 'data' => [
                     'id' => $model->id,
                     'articletype_id' => $model->articletype_id,
+                    'volume_id' => $model->volume_id,
+                    'issue_id' => $model->issue_id,
                     'submission_status' => $model->submission_status,
                 ],
             ], 200);

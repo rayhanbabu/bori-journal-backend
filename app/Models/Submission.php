@@ -13,7 +13,19 @@ class Submission extends Model
         'id' => 'integer',
         'author_id' => 'integer',
         'articletype_id' => 'integer',
+        'volume_id' => 'integer',
+        'issue_id' => 'integer',
     ];
+
+    public function volume()
+    {
+        return $this->belongsTo(Volume::class);
+    }
+
+    public function issue()
+    {
+        return $this->belongsTo(Issue::class);
+    }
 
     public function author()
     {

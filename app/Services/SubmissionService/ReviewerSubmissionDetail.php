@@ -20,9 +20,11 @@ class ReviewerSubmissionDetail
 
         $assignment = Submissionreviewer::with([
                 'submission' => function ($q) {
-                    $q->select('id', 'articletype_id', 'title', 'abstract', 'keywords', 'submission_status', 'created_at')
+                    $q->select('id', 'articletype_id', 'volume_id', 'issue_id', 'title', 'abstract', 'keywords', 'submission_status', 'created_at')
                         ->with([
                             'articletype:id,article_type_name',
+                            'volume:id,volume_name',
+                            'issue:id,issue_name',
                             'files' => function ($q) {
                                 $q->select('id', 'submission_id', 'file_category', 'file_title', 'created_at')
                                     ->whereIn('file_category', ReviewerSubmissionList::BLIND_FILE_CATEGORIES)

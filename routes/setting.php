@@ -11,6 +11,9 @@ use App\Http\Controllers\SchoolPanel\Setting\UniversityController;
 use App\Http\Controllers\SchoolPanel\Setting\DepartmentController;
 use App\Http\Controllers\SchoolPanel\Setting\QuestionController;
 use App\Http\Controllers\SchoolPanel\Setting\ContributionController;
+use App\Http\Controllers\SchoolPanel\Setting\ArchiveController;
+use App\Http\Controllers\SchoolPanel\Setting\ArchiveauthorController;
+use App\Http\Controllers\SchoolPanel\Setting\EmailtamplateController;
 
 
 
@@ -25,6 +28,9 @@ use App\Http\Controllers\SchoolPanel\Setting\ContributionController;
              Route::get('/{school_username}/department', [DepartmentController::class, 'department']);
              Route::get('/{school_username}/question', [QuestionController::class, 'question']);
              Route::get('/{school_username}/contribution', [ContributionController::class, 'contribution']);
+             Route::get('/{school_username}/archive', [ArchiveController::class, 'archive']);
+             Route::get('/{school_username}/archiveauthor', [ArchiveauthorController::class, 'archiveauthor']);
+             Route::get('/{school_username}/emailtamplate', [EmailtamplateController::class, 'emailtamplate']);
              Route::get('/{school_username}/permission_role', [EmployeePermissionController::class, 'permission_role']);
              Route::get('/{school_username}/permission', [EmployeePermissionController::class, 'permission']);
 
@@ -74,6 +80,21 @@ use App\Http\Controllers\SchoolPanel\Setting\ContributionController;
                Route::post('/{school_username}/contribution-add', [ContributionController::class, 'contribution_add']);
                Route::post('/{school_username}/contribution-update/{id}', [ContributionController::class, 'contribution_update']);
                Route::delete('/{school_username}/contribution-delete/{id}', [ContributionController::class, 'contribution_delete']);
+
+               // archive
+               Route::post('/{school_username}/archive-add', [ArchiveController::class, 'archive_add']);
+               Route::post('/{school_username}/archive-update/{id}', [ArchiveController::class, 'archive_update']);
+               Route::delete('/{school_username}/archive-delete/{id}', [ArchiveController::class, 'archive_delete']);
+
+               // archive author
+               Route::post('/{school_username}/archiveauthor-add', [ArchiveauthorController::class, 'archiveauthor_add']);
+               Route::post('/{school_username}/archiveauthor-update/{id}', [ArchiveauthorController::class, 'archiveauthor_update']);
+               Route::delete('/{school_username}/archiveauthor-delete/{id}', [ArchiveauthorController::class, 'archiveauthor_delete']);
+
+               // email template
+               Route::post('/{school_username}/emailtamplate-add', [EmailtamplateController::class, 'emailtamplate_add']);
+               Route::post('/{school_username}/emailtamplate-update/{id}', [EmailtamplateController::class, 'emailtamplate_update']);
+               Route::delete('/{school_username}/emailtamplate-delete/{id}', [EmailtamplateController::class, 'emailtamplate_delete']);
 
            });
 

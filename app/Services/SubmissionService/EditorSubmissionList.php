@@ -12,6 +12,8 @@ class EditorSubmissionList
         $query = Submission::with([
                 'author:id,title,name,email,phone,country',
                 'articletype:id,article_type_name',
+                'volume:id,volume_name',
+                'issue:id,issue_name',
                 'files' => function ($q) {
                     $q->select('id', 'submission_id', 'file_category', 'file_name', 'file_title', 'created_at')
                         ->orderBy('id');

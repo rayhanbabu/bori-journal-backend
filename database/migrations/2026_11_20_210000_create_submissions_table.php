@@ -19,7 +19,6 @@ return new class extends Migration
 
             $table->foreignId('author_id')->constrained('authors')->onDelete('cascade');
             $table->foreignId('articletype_id')->constrained('articletypes')->onDelete('restrict');
-
             $table->string('title')->nullable();
             $table->text('abstract')->nullable();
             $table->text('keywords')->nullable();

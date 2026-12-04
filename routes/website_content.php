@@ -13,7 +13,9 @@ use App\Http\Controllers\SchoolPanel\WebsiteContent\WebApiController;
           Route::get('/{school_username}/web/page', [WebApiController::class,'page']);
           Route::get('/{school_username}/web/employee', [WebApiController::class,'employee']);
           Route::get('/{school_username}/web/employee-designation', [WebApiController::class,'employee_designation']);
-          Route::get('/{school_username}/web/employee-unit', [WebApiController::class,'employee_unit']);
+          Route::get('/{school_username}/web/volume', [WebApiController::class,'volume']);
+          Route::get('/{school_username}/web/issue', [WebApiController::class,'issue']);
+          Route::get('/{school_username}/web/archive', [WebApiController::class,'archive']);
     });
 
 

@@ -17,6 +17,8 @@ public function handle(Request $request)
         $user_auth = user();
         $query->select('schools.*')->with([
             'user:id,name,email,phone,username,profile_picture,status',
+            'currentVolume:id,volume_name',
+            'currentIssue:id,issue_name',
             'schoolassigns' => function ($q) {
                 $q->where('assign_status', true);
             },

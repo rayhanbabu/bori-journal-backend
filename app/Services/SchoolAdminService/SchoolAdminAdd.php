@@ -32,6 +32,12 @@ class SchoolAdminAdd
                 'combined_result_access' => 'nullable|in:Yes,No',
                 'payroll_access' => 'nullable|in:Yes,No',
                 'attendance_time' => 'nullable|in:Software,Machine',
+                // current_volume_id / current_issue_id are set on update:
+                // a new school has no volumes or issues yet
+                'issn' => 'nullable|string|max:50',
+                'doi' => 'nullable|string|max:255',
+                'deadline' => 'nullable|date',
+                'application_status' => 'nullable|in:Open,Closed',
             ]);
 
             if ($validator->fails()) {
@@ -75,6 +81,10 @@ class SchoolAdminAdd
             $school->full_address = $request->full_address;
             $school->short_address = $request->short_address;
             $school->bangla_address = $request->bangla_address;
+            $school->issn = $request->issn;
+            $school->doi = $request->doi;
+            $school->deadline = $request->deadline;
+            $school->application_status = $request->application_status ?? 'Open';
      
 
 
