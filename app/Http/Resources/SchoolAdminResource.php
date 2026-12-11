@@ -32,6 +32,7 @@ class SchoolAdminResource extends JsonResource
             'email' => $this->user->email,
             'phone' => $this->user->phone,
             'username' => $this->user->username,
+            'status' => $this->user->status,
             'user_id' => $this->user_id,
             'english_name' => $this->english_name,
             'bangla_name' => $this->bangla_name,

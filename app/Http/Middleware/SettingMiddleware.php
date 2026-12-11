@@ -42,20 +42,16 @@ class SettingMiddleware
 
         // Allow School if username matches
         if ($roleType === 'School' && user()->username === $school_username) {
-            if(user()->school->setting_access== "All"){
-                return $next($request);
-            }
+            return $next($request);
         }
 
         // Employee permissions check
         if ($roleType === 'Employee' && user()->employee?->school_username === $school_username) {
-          if(user()->employee?->school_info?->school?->setting_access== "All"){
-               $permissions = user()->permissions();
-             // Check for 'Setting' permission
-              if ($permissions->where('permission_role', 'Setting')->where('permission_type', 'All')->exists()) {
-                  return $next($request);
-              }
-          }
+            $permissions = user()->permissions();
+            // Check for 'Setting' permission
+            if ($permissions->where('permission_role', 'Setting')->where('permission_type', 'All')->exists()) {
+                return $next($request);
+            }
         }
 
         // Unauthorized
