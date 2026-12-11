@@ -35,20 +35,14 @@ class WebsiteContentMiddleware
 
        
         if ($roleType === 'School' && user()->username === $school_username) {
-                   if(user()->school->website_access== "All"){
-                   return $next($request);
-              }
+            return $next($request);
         }
 
-        
         if ($roleType === 'Employee' && user()->employee?->school_username === $school_username) {
-              if(user()->employee?->school_info?->school?->website_access== "All"){
-              $permissions = user()->permissions();
-              if ($permissions->where('permission_role', 'WebsiteContent')->exists()) {
-                  return $next($request);
-              }
-           }
-
+            $permissions = user()->permissions();
+            if ($permissions->where('permission_role', 'WebsiteContent')->exists()) {
+                return $next($request);
+            }
         }
 
         // Unauthorized
