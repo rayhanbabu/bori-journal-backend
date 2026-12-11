@@ -36,23 +36,18 @@ class PermissionMiddleware
 
         // Allow School if username matches
         if ($roleType === 'School' && user()->username === $school_username) {
-            if(user()->school->permission_access== "All"){
-                return $next($request);
-            }
+            return $next($request);
         }
 
         // Employee permissions check
         if ($roleType === 'Employee' && user()->employee?->school_username === $school_username) {
+            $permissions = user()->permissions();
 
-            if(user()->employee?->school_info?->school?->permission_access== "All"){
-                $permissions = user()->permissions();
-
-                // Check for 'StudentInfromation' permission
-                if ($permissions->where('permission_role', 'PermissionManagement')->whereIn('permission_type', ['All'])->exists()) {
-                    return $next($request);
-                }
-              }
+            // Check for 'PermissionManagement' permission
+            if ($permissions->where('permission_role', 'PermissionManagement')->whereIn('permission_type', ['All'])->exists()) {
+                return $next($request);
             }
+        }
 
         // Unauthorized
          return response()->json([
