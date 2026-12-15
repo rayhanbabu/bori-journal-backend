@@ -42,4 +42,6 @@ return [
         'api_key' => env('CMS_ANCOVA_API_KEY', env('CMS_ANCOVA_TOKEN')),
     ],
 
+    'api_access_key' => env('API_ACCESS_KEY'),
+
 ];

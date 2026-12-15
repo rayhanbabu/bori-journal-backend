@@ -9,13 +9,13 @@ class ApiKeyMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        $apiKey = $request->header('X-API-KEY'); // or $request->get('api_key') for query param
+        $apiKey = (string) $request->header('X-API-KEY');
+        $expectedKey = (string) config('services.api_access_key');
 
-        if ($apiKey== env('API_ACCESS_KEY')) {
-           
-             return $next($request);
+        if ($expectedKey !== '' && hash_equals($expectedKey, $apiKey)) {
+            return $next($request);
         }
-     return response()->json(['message' => 'Unauthorized. Invalid API key.'], 401);
-       
+
+        return response()->json(['message' => 'Unauthorized. Invalid API key.'], 401);
     }
 }
