@@ -16,6 +16,10 @@ use App\Http\Controllers\SchoolPanel\WebsiteContent\WebApiController;
           Route::get('/{school_username}/web/volume', [WebApiController::class,'volume']);
           Route::get('/{school_username}/web/issue', [WebApiController::class,'issue']);
           Route::get('/{school_username}/web/archive', [WebApiController::class,'archive']);
+          Route::get('/{school_username}/web/articletype', [WebApiController::class,'articletype']);
+          Route::get('/{school_username}/web/supplementaryfile', [WebApiController::class,'supplementaryfile']);
+          Route::get('/{school_username}/web/contribution', [WebApiController::class,'contribution']);
+          Route::get('/{school_username}/web/university', [WebApiController::class,'university']);
     });
 
 

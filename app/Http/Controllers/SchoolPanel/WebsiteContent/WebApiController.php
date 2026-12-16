@@ -13,6 +13,10 @@ use App\Models\Designation;
 use App\Models\Volume;
 use App\Models\Issue;
 use App\Models\Archive;
+use App\Models\Articletype;
+use App\Models\Supplementaryfile;
+use App\Models\Contribution;
+use App\Models\University;
 
 
 
@@ -357,6 +361,70 @@ class WebApiController extends Controller
 
           // Pagination
           $perPage = (int) $request->input('perPage', 10);
+          $page = (int) $request->input('page', 1);
+          $perPage = ($perPage > 100) ? 100 : max($perPage, 1); // 1 to 100 per page
+
+          $result = $query->paginate($perPage, ['*'], 'page', $page);
+
+          return response()->json([
+               'data' => $result->items(),
+               'total' => $result->total(),
+               'current_page' => $result->currentPage(),
+               'last_page' => $result->lastPage(),
+               'per_page' => $result->perPage(),
+          ]);
+     }
+
+
+     // Public: active article types of this journal
+     public function articletype(Request $request, $school_username)
+     {
+          return $this->activeSettingList($request, $school_username, Articletype::class, 'article_type_name');
+     }
+
+     // Public: active supplementary file types of this journal
+     public function supplementaryfile(Request $request, $school_username)
+     {
+          return $this->activeSettingList($request, $school_username, Supplementaryfile::class, 'file_name');
+     }
+
+     // Public: active author contribution roles of this journal
+     public function contribution(Request $request, $school_username)
+     {
+          return $this->activeSettingList($request, $school_username, Contribution::class, 'contribution_name');
+     }
+
+     // Public: active universities of this journal
+     public function university(Request $request, $school_username)
+     {
+          return $this->activeSettingList($request, $school_username, University::class, 'university_name');
+     }
+
+     // Shared list for simple setting tables (name + serial + status)
+     private function activeSettingList(Request $request, $school_username, string $model, string $nameField)
+     {
+          $query = $model::select('id', $nameField, 'serial')
+               ->where('school_username', $school_username)
+               ->where('status', 1);
+
+          // Search
+          if ($request->filled('search')) {
+               $query->where($nameField, 'like', '%' . $request->search . '%');
+          }
+
+          // View By Id
+          if ($request->filled('viewById')) {
+               $query->where('id', $request->viewById);
+          }
+
+          // Sorting (only real columns): by serial, then id
+          $allowedSortFields = ['id', $nameField, 'serial'];
+          $sortField = in_array($request->get('sortField'), $allowedSortFields, true) ? $request->get('sortField') : 'serial';
+          $sortDirection = strtolower($request->get('sortDirection', 'asc')) === 'desc' ? 'desc' : 'asc';
+          $query->orderBy($sortField, $sortDirection)->orderBy('id', $sortDirection);
+
+          // Pagination
+          $perPage = (int) $request->input('perPage', 100);
           $page = (int) $request->input('page', 1);
           $perPage = ($perPage > 100) ? 100 : max($perPage, 1); // 1 to 100 per page
 
