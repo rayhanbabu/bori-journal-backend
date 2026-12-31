@@ -9,7 +9,10 @@ use Illuminate\Support\Facades\Storage;
 class SubmissionFileDownload
 {
     /**
-     * Author side: only a file of the logged-in author's own submission.
+     * Author login, access in two ways:
+     * 1. the logged-in author owns the submission: any file
+     * 2. the logged-in author is an assigned reviewer of the submission:
+     *    only the anonymous files (blind review)
      */
     public function forAuthor(Request $request, $school_username, $id)
     {
@@ -17,8 +20,15 @@ class SubmissionFileDownload
         $author = $request->attributes->get('author');
 
         $file = Submissionfile::where('school_username', $school_username)
-            ->whereHas('submission', function ($q) use ($author) {
-                $q->where('author_id', $author->id);
+            ->where(function ($q) use ($author) {
+                $q->whereHas('submission', function ($q) use ($author) {
+                    $q->where('author_id', $author->id);
+                })->orWhere(function ($q) use ($author) {
+                    $q->whereIn('file_category', ReviewerSubmissionList::BLIND_FILE_CATEGORIES)
+                        ->whereHas('submission.reviewers', function ($q) use ($author) {
+                            $q->where('reviewer_author_id', $author->id);
+                        });
+                });
             })
             ->find($id);
 

@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
  * Author final submit of their responses to one forwarded review
  * ({id} = submissionreviewer id, shown as reviews[].id in submission-detail).
  *
- * Every question of this review must have an author_response, and the
- * revised manuscript of this step must be uploaded (AnyManuscript1 for step 1,
+ * Every question of all forwarded reviews of the same submission and review_step
+ * must have an author_response, and the revised manuscript of this step must be uploaded (AnyManuscript1 for step 1,
  * AnyManuscript2 for step 2).
  * Then author_status = Completed and author_status_at = now. After this the
  * responses cannot be changed.
@@ -55,10 +55,16 @@ class SubmissionAuthorFinalSubmit
                     return ['code' => 422, 'message' => 'Your response to this review is already submitted'];
                 }
 
+                // Questions of every review of this step forwarded to the author.
+                // Reviews not forwarded yet are left out: the author cannot see or answer them.
                 $questions = Submissionquestion::with('question:id,question_name')
-                    ->where('submissionreviewer_id', $assignment->id)
+                    ->whereHas('submissionreviewer', function ($q) use ($assignment) {
+                        $q->where('submission_id', $assignment->submission_id)
+                            ->where('review_step', $assignment->review_step)
+                            ->where('editor_status1', 'ForwardToAuthor');
+                    })
                     ->orderBy('id')
-                    ->get(['id', 'question_id', 'author_response']);
+                    ->get(['id', 'submissionreviewer_id', 'question_id', 'author_response']);
 
                 // Every question needs a response
                 $missing = $questions->filter(function ($row) {
@@ -72,6 +78,7 @@ class SubmissionAuthorFinalSubmit
                         'errors' => [
                             'questions' => $missing->map(function ($row) {
                                 return [
+                                    'review_id' => $row->submissionreviewer_id,
                                     'submissionquestion_id' => $row->id,
                                     'question_name' => $row->question?->question_name,
                                 ];

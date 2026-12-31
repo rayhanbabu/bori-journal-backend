@@ -2,6 +2,7 @@
 
 namespace App\Services\SubmissionService;
 
+use App\Models\Submission;
 use App\Models\Submissionreviewer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -10,8 +11,8 @@ use Illuminate\Support\Facades\DB;
  * Editor first decision on one assignment ({id} = submissionreviewer id):
  * forward the reviewer's comments to the author.
  *
- * Needs review_status = Completed (reviewer final submitted) and
- * editor_status1 = Pending. Sets editor_status1 = ForwardToAuthor and
+ * Needs review_status = Completed (reviewer final submitted) for every reviewer
+ * of the same submission and review_step, and editor_status1 = Pending. Sets editor_status1 = ForwardToAuthor and
  * editor_status1_at = now. After this the editor cannot edit the comments.
  */
 class EditorFinalSubmit1
@@ -30,7 +31,14 @@ class EditorFinalSubmit1
         }
 
         try {
-            $result = DB::transaction(function () use ($school_username, $id) {
+            $submissionId = Submissionreviewer::where('school_username', $school_username)
+                ->whereKey($id)
+                ->value('submission_id');
+
+            $result = DB::transaction(function () use ($school_username, $id, $submissionId) {
+                // Lock the submission (same as reviewer assign): no new reviewer while forwarding
+                Submission::whereKey($submissionId)->lockForUpdate()->first();
+
                 // Lock the assignment: no comment edit while forwarding
                 $assignment = Submissionreviewer::where('school_username', $school_username)
                     ->lockForUpdate()
@@ -46,6 +54,15 @@ class EditorFinalSubmit1
 
                 if ($assignment->editor_status1 !== 'Pending') {
                     return ['code' => 422, 'message' => 'This review is already forwarded to the author'];
+                }
+
+                $notCompleted = Submissionreviewer::where('submission_id', $assignment->submission_id)
+                    ->where('review_step', $assignment->review_step)
+                    ->where('review_status', '!=', 'Completed')
+                    ->count();
+
+                if ($notCompleted > 0) {
+                    return ['code' => 422, 'message' => "All reviewers of this step must complete their review first ({$notCompleted} not completed)"];
                 }
 
                 $assignment->editor_status1 = 'ForwardToAuthor';

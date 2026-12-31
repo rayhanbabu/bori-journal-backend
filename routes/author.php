@@ -35,15 +35,15 @@ use App\Http\Controllers\SchoolPanel\Reviewer\ReviewerController;
 
     // Author list, update, delete (Supperadmin)
     Route::middleware('auth:sanctum')->group(function () {
-        Route::middleware('Supperadmin')->group(function () {
-            Route::get('/{school_username}/author', [AuthorController::class, 'author']);
-            Route::post('/{school_username}/author-update/{id}', [AuthorController::class, 'author_update']);
-            Route::delete('/{school_username}/author-delete/{id}', [AuthorController::class, 'author_delete']);
+          Route::middleware('SettingMiddleware:{school_username}')->group(function(){
+             Route::get('/{school_username}/author', [AuthorController::class, 'author']);
+             Route::post('/{school_username}/author-update/{id}', [AuthorController::class, 'author_update']);
+             Route::delete('/{school_username}/author-delete/{id}', [AuthorController::class, 'author_delete']);
 
-            // Reviewer applications (admin)
-            Route::get('/{school_username}/reviewer', [ReviewerController::class, 'reviewer']);
-            Route::post('/{school_username}/reviewer-verify/{id}', [ReviewerController::class, 'reviewer_verify']);
-            Route::delete('/{school_username}/reviewer-delete/{id}', [ReviewerController::class, 'reviewer_delete']);
+             // Reviewer applications (admin)
+             Route::get('/{school_username}/reviewer', [ReviewerController::class, 'reviewer']);
+             Route::post('/{school_username}/reviewer-verify/{id}', [ReviewerController::class, 'reviewer_verify']);
+             Route::delete('/{school_username}/reviewer-delete/{id}', [ReviewerController::class, 'reviewer_delete']);
         });
     });
 

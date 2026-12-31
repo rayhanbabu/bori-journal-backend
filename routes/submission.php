@@ -35,7 +35,8 @@ use App\Http\Controllers\SchoolPanel\Submission\ReviewerSubmissionController;
             // Upload a file to submission {id}
             Route::post('/submission-file/{id}', [SubmissionController::class, 'submission_file_add'])->whereNumber('id');
 
-            // Download a file of your own submission ({id} = submission file id)
+            // Download a file of your own submission, or an anonymous file of a
+            // submission assigned to you as reviewer ({id} = submission file id)
             Route::get('/submission-file-download/{id}', [SubmissionController::class, 'submission_file_download'])->whereNumber('id');
 
         });
