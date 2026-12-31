@@ -86,6 +86,9 @@ use App\Http\Controllers\SchoolPanel\Submission\ReviewerSubmissionController;
             Route::get('/reviewer-list', [EditorSubmissionController::class, 'reviewer_list']);
             Route::post('/reviewer-assign', [EditorSubmissionController::class, 'reviewer_assign']);
 
+            // Remove a reviewer (only while review_status is Pending or Canceled)
+            Route::post('/reviewer-remove', [EditorSubmissionController::class, 'reviewer_remove']);
+
             // Download any submission file of this school ({id} = submission file id)
             Route::get('/submission-file-download/{id}', [EditorSubmissionController::class, 'submission_file_download'])->whereNumber('id');
 

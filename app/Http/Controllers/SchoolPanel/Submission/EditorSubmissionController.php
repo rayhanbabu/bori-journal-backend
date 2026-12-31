@@ -9,6 +9,7 @@ use App\Services\SubmissionService\EditorSubmissionList;
 use App\Services\SubmissionService\SubmissionFileDownload;
 use App\Services\SubmissionService\EditorReviewerList;
 use App\Services\SubmissionService\EditorReviewerAssign;
+use App\Services\SubmissionService\EditorReviewerRemove;
 use App\Services\SubmissionService\EditorSubmissionDetail;
 use App\Services\SubmissionService\EditorCommentUpdate;
 use App\Services\SubmissionService\EditorFinalSubmit1;
@@ -22,13 +23,14 @@ class EditorSubmissionController extends Controller
     protected $SubmissionFileDownload;
     protected $EditorReviewerList;
     protected $EditorReviewerAssign;
+    protected $EditorReviewerRemove;
     protected $EditorSubmissionDetail;
     protected $EditorCommentUpdate;
     protected $EditorFinalSubmit1;
     protected $EditorAuthorResponseUpdate;
     protected $EditorFinalSubmit2;
 
-    public function __construct(EditorSubmissionList $EditorSubmissionList, SubmissionFileDownload $SubmissionFileDownload, EditorReviewerList $EditorReviewerList, EditorReviewerAssign $EditorReviewerAssign, EditorSubmissionDetail $EditorSubmissionDetail, EditorCommentUpdate $EditorCommentUpdate, EditorFinalSubmit1 $EditorFinalSubmit1, EditorAuthorResponseUpdate $EditorAuthorResponseUpdate, EditorFinalSubmit2 $EditorFinalSubmit2)
+    public function __construct(EditorSubmissionList $EditorSubmissionList, SubmissionFileDownload $SubmissionFileDownload, EditorReviewerList $EditorReviewerList, EditorReviewerAssign $EditorReviewerAssign, EditorSubmissionDetail $EditorSubmissionDetail, EditorCommentUpdate $EditorCommentUpdate, EditorFinalSubmit1 $EditorFinalSubmit1, EditorAuthorResponseUpdate $EditorAuthorResponseUpdate, EditorFinalSubmit2 $EditorFinalSubmit2, EditorReviewerRemove $EditorReviewerRemove)
     {
         $this->EditorFinalSubmit2 = $EditorFinalSubmit2;
         $this->EditorAuthorResponseUpdate = $EditorAuthorResponseUpdate;
@@ -37,6 +39,7 @@ class EditorSubmissionController extends Controller
         $this->SubmissionFileDownload = $SubmissionFileDownload;
         $this->EditorReviewerList = $EditorReviewerList;
         $this->EditorReviewerAssign = $EditorReviewerAssign;
+        $this->EditorReviewerRemove = $EditorReviewerRemove;
         $this->EditorSubmissionDetail = $EditorSubmissionDetail;
         $this->EditorCommentUpdate = $EditorCommentUpdate;
     }
@@ -75,6 +78,12 @@ class EditorSubmissionController extends Controller
     public function reviewer_assign(Request $request, $school_username)
     {
         return $this->EditorReviewerAssign->handle($request, $school_username);
+    }
+
+    // Remove a Pending or Canceled reviewer from a submission step
+    public function reviewer_remove(Request $request, $school_username)
+    {
+        return $this->EditorReviewerRemove->handle($request, $school_username);
     }
 
     // Reviewers available to assign

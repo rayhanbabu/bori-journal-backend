@@ -9,9 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Reviewer starts the review of one assignment (submissionreviewer).
+ * Reviewer answers one assignment (submissionreviewer) with review_status:
  *
- * Copies the school's active questions of that assignment's review_step
+ *  - Canceled:    only review_status is updated, no questions are created.
+ *                 A canceled review cannot be started again.
+ *  - Acknowledge: starts the review.
+ *
+ * Acknowledge copies the school's active questions of that assignment's review_step
  * into submissionquestions. Safe to call again: questions already there
  * are kept as they are, and only missing ones are added.
  */
@@ -21,6 +25,7 @@ class ReviewerReviewStart
     {
         $validator = validator($request->all(), [
             'submissionreviewer_id' => 'required|integer',
+            'review_status' => 'required|in:Canceled,Acknowledge',
         ]);
 
         if ($validator->fails()) {
@@ -45,9 +50,29 @@ class ReviewerReviewStart
                     return ['code' => 404, 'message' => 'Review assignment not found'];
                 }
 
+                if ($assignment->review_status === 'Canceled') {
+                    return ['code' => 422, 'message' => 'This review is already canceled'];
+                }
+
                 // Pending = not started, Acknowledge = started (calling again only adds missing questions)
                 if (!in_array($assignment->review_status, ['Pending', 'Acknowledge'], true)) {
                     return ['code' => 422, 'message' => 'This review is already completed'];
+                }
+
+                if ($request->review_status === 'Canceled') {
+                    $assignment->review_status = 'Canceled';
+                    $assignment->save();
+
+                    return [
+                        'code' => 200,
+                        'message' => 'Review canceled successfully',
+                        'data' => [
+                            'submissionreviewer_id' => $assignment->id,
+                            'submission_id' => $assignment->submission_id,
+                            'review_step' => $assignment->review_step,
+                            'review_status' => $assignment->review_status,
+                        ],
+                    ];
                 }
 
                 $questions = Question::where('school_username', $school_username)

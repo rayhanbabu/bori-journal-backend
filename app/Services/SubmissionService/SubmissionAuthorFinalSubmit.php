@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\DB;
  * ({id} = submissionreviewer id, shown as reviews[].id in submission-detail).
  *
  * Every question of all forwarded reviews of the same submission and review_step
- * must have an author_response, and the revised manuscript of this step must be uploaded (AnyManuscript1 for step 1,
- * AnyManuscript2 for step 2).
+ * must have an author_response, and the revised manuscript of this step must be
+ * uploaded (AnyManuscript1 for step 1, AnyManuscript2 for step 2).
  * Then author_status = Completed and author_status_at = now. After this the
  * responses cannot be changed.
  */

@@ -197,6 +197,7 @@ Validation error (`422`):
 | GET | `/{s}/editor/submission-detail/{id}` | Staff | [10.2](#102-submission-detail) |
 | GET | `/{s}/editor/reviewer-list` | Staff | [10.3](#103-reviewer-list) |
 | POST | `/{s}/editor/reviewer-assign` | Staff | [10.4](#104-assign-reviewer) |
+| POST | `/{s}/editor/reviewer-remove` | Staff | [10.4](#104-assign-reviewer) |
 | POST | `/{s}/editor/reviewer-comment` | Staff | [10.5](#105-edit-reviewer-comment) |
 | POST | `/{s}/editor/final-submit1/{id}` | Staff | [10.6](#106-forward-review-to-author) |
 | POST | `/{s}/editor/author-response` | Staff | [10.7](#107-edit-author-response) |
@@ -1528,7 +1529,7 @@ Uses the author token. The author must have `reviewer_access = Yes` and a verifi
 
 `GET /{school_username}/reviewer/submission-list` — Author (reviewer)
 
-Query: `review_status` (`Pending`, `Acknowledge`, `Completed`), `review_step`, `submission_id`, `search`, `sortField`, `sortDirection`, `page`, `perPage` (default 10).
+Query: `review_status` (`Pending`, `Acknowledge`, `Completed`, `Canceled`), `review_step`, `submission_id`, `search`, `sortField`, `sortDirection`, `page`, `perPage` (default 10).
 
 ```bash
 curl "$BASE/$SCHOOL/reviewer/submission-list" \
@@ -1579,20 +1580,25 @@ curl "$BASE/$SCHOOL/reviewer/submission-detail/21" \
 
 ### 9.3 Start review
 
-`POST /{school_username}/reviewer/review_start` — Author (reviewer). Creates the question list for this step. Safe to call twice.
+`POST /{school_username}/reviewer/review_start` — Author (reviewer). Accept or decline an assignment.
+
+- `Acknowledge`: starts the review and creates the question list for this step. Safe to call twice.
+- `Canceled`: only `review_status` is updated, no questions are created. Allowed until the review is completed, and cannot be undone.
 
 | Field | Rules |
 |-------|-------|
 | `submissionreviewer_id` | required, the assignment id |
+| `review_status` | required: `Acknowledge` or `Canceled` |
 
 ```bash
 curl -X POST "$BASE/$SCHOOL/reviewer/review_start" \
   -H 'Accept: application/json' \
   -H "Authorization: Bearer $AUTHOR_TOKEN" \
-  -F 'submissionreviewer_id=21'
+  -F 'submissionreviewer_id=21' \
+  -F 'review_status=Acknowledge'
 ```
 
-**200**
+**200** (`Acknowledge`)
 
 ```json
 {
@@ -1610,9 +1616,12 @@ curl -X POST "$BASE/$SCHOOL/reviewer/review_start" \
 
 `message` is `"Review already started"` and `added` is `0` on a second call.
 
+**200** (`Canceled`): `{ "message": "Review canceled successfully", "data": { "submissionreviewer_id": 21, "submission_id": 15, "review_step": 1, "review_status": "Canceled" } }`
+
 | Status | Message |
 |--------|---------|
 | `422` | `This review is already completed` |
+| `422` | `This review is already canceled` |
 | `422` | `No active questions are set for review step 1` |
 
 ### 9.4 Comment on a question
@@ -1791,6 +1800,32 @@ curl -X POST "$BASE/$SCHOOL/editor/reviewer-assign" \
 | `422` | `An author of this submission cannot review it` |
 | `422` | `This reviewer is already assigned to this submission in step 1` |
 
+#### Remove reviewer
+
+`POST /{school_username}/editor/reviewer-remove` — Staff. Only while `review_status` is `Pending` or `Canceled`. The assignment is deleted, including any questions and comments, and the reviewer can be assigned again.
+
+| Field | Rules |
+|-------|-------|
+| `submission_id` | required |
+| `reviewer_author_id` | required |
+| `review_step` | required |
+
+```bash
+curl -X POST "$BASE/$SCHOOL/editor/reviewer-remove" \
+  -H 'Accept: application/json' \
+  -H "Authorization: Bearer $TOKEN" \
+  -F 'submission_id=15' \
+  -F 'reviewer_author_id=8' \
+  -F 'review_step=1'
+```
+
+**200**: `{ "message": "Reviewer removed successfully" }`
+
+| Status | Message |
+|--------|---------|
+| `404` | `Review assignment not found` |
+| `422` | `Only a Pending or Canceled reviewer can be removed (current status: Completed)` |
+
 ### 10.5 Edit reviewer comment
 
 `POST /{school_username}/editor/reviewer-comment` — Staff. Allowed until the review is forwarded to the author.
@@ -1816,7 +1851,7 @@ curl -X POST "$BASE/$SCHOOL/editor/reviewer-comment" \
 
 `POST /{school_username}/editor/final-submit1/{id}` — Staff. `{id}` = assignment id.
 
-Every reviewer of the same submission and `review_step` must have `review_status` = `Completed`. Each review is still forwarded with its own call.
+Every reviewer of the same submission and `review_step` must have `review_status` = `Completed` (`Canceled` reviewers are ignored). Each review is still forwarded with its own call.
 
 | Field | Rules |
 |-------|-------|

@@ -79,6 +79,14 @@ class EditorFinalSubmit1Test extends TestCase
         $this->assertDatabaseHas('submissionreviewers', ['id' => $id, 'editor_status1' => 'ForwardToAuthor']);
     }
 
+    public function test_canceled_reviewer_does_not_block(): void
+    {
+        $id = $this->assignment(10, 1, 'Completed');
+        $this->assignment(10, 1, 'Canceled');
+
+        $this->forward($id)->assertOk();
+    }
+
     public function test_unfinished_review_of_another_step_or_submission_does_not_block(): void
     {
         $id = $this->assignment(10, 1, 'Completed');

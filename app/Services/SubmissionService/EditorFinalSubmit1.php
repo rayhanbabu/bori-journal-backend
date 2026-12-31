@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  * forward the reviewer's comments to the author.
  *
  * Needs review_status = Completed (reviewer final submitted) for every reviewer
- * of the same submission and review_step, and editor_status1 = Pending. Sets editor_status1 = ForwardToAuthor and
+ * of the same submission and review_step (Canceled reviewers are ignored), and editor_status1 = Pending. Sets editor_status1 = ForwardToAuthor and
  * editor_status1_at = now. After this the editor cannot edit the comments.
  */
 class EditorFinalSubmit1
@@ -58,7 +58,7 @@ class EditorFinalSubmit1
 
                 $notCompleted = Submissionreviewer::where('submission_id', $assignment->submission_id)
                     ->where('review_step', $assignment->review_step)
-                    ->where('review_status', '!=', 'Completed')
+                    ->whereNotIn('review_status', ['Completed', 'Canceled'])
                     ->count();
 
                 if ($notCompleted > 0) {
