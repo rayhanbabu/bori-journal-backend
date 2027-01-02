@@ -17,7 +17,8 @@ return new class extends Migration
             $table->string('school_username'); // Foreign Key
             $table->foreign('school_username')->references('username')->on('users');
 
-            $table->foreignId('submission_id')->constrained('submissions')->onDelete('cascade');
+            // Author of this published article
+            $table->foreignId('archive_id')->constrained('archives')->onDelete('cascade');
 
             // Author order in the published article (1 = first author)
             $table->unsignedInteger('serial')->default(1);
@@ -25,7 +26,7 @@ return new class extends Migration
             $table->string('name');
 
             // Linked author account, when the author is a registered author
-            $table->foreignId('author_id')->nullable()->constrained('authors')->nullOnDelete();
+            $table->unsignedInteger('author_id')->nullable();
 
             $table->string('email');
             $table->string('institution');
@@ -34,9 +35,9 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Same person only once per submission
-            $table->unique(['submission_id', 'email']);
-            $table->index(['submission_id', 'serial']);
+            // Same person only once per archive
+            $table->unique(['archive_id', 'email']);
+            $table->index(['archive_id', 'serial']);
         });
     }
 

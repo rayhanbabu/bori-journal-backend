@@ -11,15 +11,15 @@ class Archiveauthor extends Model
 
     protected $casts = [
         'id' => 'integer',
-        'submission_id' => 'integer',
+        'archive_id' => 'integer',
         'serial' => 'integer',
         'author_id' => 'integer',
         'contribution_id' => 'integer',
     ];
 
-    public function submission()
+    public function archive()
     {
-        return $this->belongsTo(Submission::class);
+        return $this->belongsTo(Archive::class);
     }
 
     public function author()

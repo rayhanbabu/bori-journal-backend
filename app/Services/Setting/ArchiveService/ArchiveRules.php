@@ -3,13 +3,12 @@
 namespace App\Services\Setting\ArchiveService;
 
 use App\Models\Archive;
-use App\Models\Submission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 
 /**
- * Shared validation, file upload and submission-prefill for archive add / update.
+ * Shared validation, fill and file upload for archive add / update.
  */
 class ArchiveRules
 {
@@ -25,10 +24,6 @@ class ArchiveRules
                 Rule::exists('submissions', 'id')->where('school_username', $school_username),
                 Rule::unique('archives', 'submission_id')->ignore($ignoreId),
             ],
-            'archiveauthor_id' => [
-                'nullable', 'integer',
-                Rule::exists('authors', 'id')->where('school_username', $school_username),
-            ],
             'volume_id' => [
                 'nullable', 'integer',
                 Rule::exists('volumes', 'id')->where('school_username', $school_username),
@@ -37,8 +32,7 @@ class ArchiveRules
                 'nullable', 'integer',
                 Rule::exists('issues', 'id')->where('school_username', $school_username),
             ],
-            // Required unless it can be taken from the submission
-            'title' => 'required_without:submission_id|nullable|string|max:255',
+            'title' => 'required|string|max:255',
             'abstract' => 'nullable|string',
             'keywords' => 'nullable|string',
             'submission_file' => 'nullable|file|mimes:pdf,doc,docx|max:' . self::MAX_KB,
@@ -49,24 +43,17 @@ class ArchiveRules
     }
 
     /**
-     * Fill the fields from the request. When a submission is linked, empty
-     * fields are taken from it (title, abstract, keywords, author, volume, issue).
+     * Fill the fields exactly as sent. submission_id is only a link: nothing is
+     * copied from the submission.
      */
     public static function fill(Archive $model, Request $request): void
     {
-        $submission = $request->filled('submission_id')
-            ? Submission::find($request->submission_id)
-            : null;
-
-        $pick = fn ($field, $fallback = null) => $request->filled($field) ? $request->input($field) : $fallback;
-
-        $model->submission_id = $submission?->id;
-        $model->archiveauthor_id = $pick('archiveauthor_id', $submission?->author_id);
-        $model->volume_id = $pick('volume_id', $submission?->volume_id);
-        $model->issue_id = $pick('issue_id', $submission?->issue_id);
-        $model->title = $pick('title', $submission?->title);
-        $model->abstract = $pick('abstract', $submission?->abstract);
-        $model->keywords = $pick('keywords', $submission?->keywords);
+        $model->submission_id = $request->submission_id;
+        $model->volume_id = $request->volume_id;
+        $model->issue_id = $request->issue_id;
+        $model->title = $request->title;
+        $model->abstract = $request->abstract;
+        $model->keywords = $request->keywords;
         $model->page_number = $request->page_number;
         $model->publish_date = $request->publish_date;
         $model->publish_status = $request->publish_status ?? ($model->publish_status ?? 'Unpublished');

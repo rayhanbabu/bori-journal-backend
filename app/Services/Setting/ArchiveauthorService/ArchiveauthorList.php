@@ -10,7 +10,7 @@ class ArchiveauthorList
     public function handle(Request $request, $school_username)
     {
         $query = Archiveauthor::with([
-                'submission:id,title',
+                'archive:id,title',
                 'author:id,title,name,email',
                 'contribution:id,contribution_name',
             ])
@@ -27,7 +27,7 @@ class ArchiveauthorList
         }
 
         $filters = [
-            'submission_id',
+            'archive_id',
             'author_id',
             'contribution_id',
             'viewById' => 'id',
@@ -41,7 +41,7 @@ class ArchiveauthorList
         }
 
         // Sorting (only real columns): author order by default
-        $allowedSortFields = ['id', 'submission_id', 'serial', 'name', 'email', 'created_at'];
+        $allowedSortFields = ['id', 'archive_id', 'serial', 'name', 'email', 'created_at'];
         $sortField = in_array($request->get('sortField'), $allowedSortFields, true) ? $request->get('sortField') : 'serial';
         $sortDirection = strtolower($request->get('sortDirection', 'asc')) === 'desc' ? 'desc' : 'asc';
         $query->orderBy($sortField, $sortDirection)->orderBy('id');

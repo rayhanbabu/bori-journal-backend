@@ -14,7 +14,7 @@ class ArchiveList
                 'volume:id,volume_name',
                 'issue:id,issue_name',
                 'archiveauthors' => function ($q) {
-                    $q->select('id', 'submission_id', 'serial', 'name', 'email', 'institution', 'author_id', 'contribution_id')
+                    $q->select('id', 'archive_id', 'serial', 'name', 'email', 'institution', 'author_id', 'contribution_id')
                         ->with('contribution:id,contribution_name')
                         ->orderBy('serial')
                         ->orderBy('id');

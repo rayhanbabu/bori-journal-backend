@@ -42,10 +42,10 @@ class Archive extends Model
         return $this->belongsTo(Author::class, 'archiveauthor_id');
     }
 
-    // Author list of the published article (linked through submission_id)
+    // Author list of the published article
     public function archiveauthors()
     {
-        return $this->hasMany(Archiveauthor::class, 'submission_id', 'submission_id');
+        return $this->hasMany(Archiveauthor::class);
     }
 
     public function volume()

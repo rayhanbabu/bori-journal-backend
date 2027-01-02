@@ -92,6 +92,9 @@ use App\Http\Controllers\SchoolPanel\Submission\ReviewerSubmissionController;
             // Download any submission file of this school ({id} = submission file id)
             Route::get('/submission-file-download/{id}', [EditorSubmissionController::class, 'submission_file_download'])->whereNumber('id');
 
+            // Final decision on submission {id}: Accepted (also copied to the archive with its authors), Rejected or Primary_Rejected
+            Route::post('/submission-status/{id}', [EditorSubmissionController::class, 'submission_status'])->whereNumber('id');
+
         });
     });
 

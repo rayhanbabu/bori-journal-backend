@@ -26,16 +26,6 @@ class ArchiveAdd
             $model = new Archive();
             $model->school_username = $school_username;
             ArchiveRules::fill($model, $request);
-
-            if (!$model->title) {
-                DB::rollback();
-
-                return response()->json([
-                    'message' => 'Validation failed',
-                    'errors' => ['title' => ['The title field is required (the linked submission has no title).']],
-                ], 422);
-            }
-
             ArchiveRules::uploadFile($model, $request, $school_username);
             $model->created_by = $user_auth->id;
             $model->save();

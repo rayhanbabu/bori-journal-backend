@@ -314,7 +314,7 @@ class WebApiController extends Controller
                     'issue:id,issue_name',
                     // Public author list: no email
                     'archiveauthors' => function ($q) {
-                         $q->select('id', 'submission_id', 'serial', 'name', 'institution', 'contribution_id')
+                         $q->select('id', 'archive_id', 'serial', 'name', 'institution', 'contribution_id')
                               ->with('contribution:id,contribution_name')
                               ->orderBy('serial')
                               ->orderBy('id');

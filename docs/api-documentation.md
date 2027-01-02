@@ -202,6 +202,7 @@ Validation error (`422`):
 | POST | `/{s}/editor/final-submit1/{id}` | Staff | [10.6](#106-forward-review-to-author) |
 | POST | `/{s}/editor/author-response` | Staff | [10.7](#107-edit-author-response) |
 | POST | `/{s}/editor/final-submit2/{id}` | Staff | [10.8](#108-final-decision) |
+| POST | `/{s}/editor/submission-status/{id}` | Staff | [10.10](#1010-accept-or-reject-submission) |
 | GET | `/{s}/editor/submission-file-download/{id}` | Staff | [10.9](#109-download-file) |
 | GET | `/{s}/submission-file-download/{id}` | Staff | [10.9](#109-download-file) |
 | GET / POST / DELETE | `/{s}/{module}`, `-add`, `-update/{id}`, `-delete/{id}` | Staff | [11](#11-journal-settings-crud) |
@@ -917,7 +918,7 @@ curl "$BASE/$SCHOOL/web/archive?volume_id=1&issue_id=2" \
       "issue": { "id": 2, "issue_name": "Issue 2" },
       "archiveauthors": [
         {
-          "id": 8, "submission_id": 15, "serial": 1, "name": "John Author", "institution": "University of Dhaka",
+          "id": 8, "archive_id": 3, "serial": 1, "name": "John Author", "institution": "University of Dhaka",
           "contribution_id": 3, "contribution": { "id": 3, "contribution_name": "Data Collection" }
         }
       ]
@@ -1944,6 +1945,44 @@ curl -L -OJ "$BASE/$SCHOOL/editor/submission-file-download/30" \
 
 **200**: the file. **404**: `{ "status": "error", "message": "File not found" }`
 
+### 10.10 Accept or reject submission
+
+`POST /{school_username}/editor/submission-status/{id}` — Staff. `{id}` = submission id. Only while the submission is `Submitted` or `Review`; the decision cannot be changed afterwards.
+
+| Field | Rules |
+|-------|-------|
+| `submission_status` | required: `Accepted`, `Rejected` or `Primary_Rejected` |
+
+- `Rejected`, `Primary_Rejected`: only the status is updated.
+- `Accepted`: the submission (title, abstract, keywords, volume, issue) and its authors are also copied to the archive as `Unpublished`. Add the file, page number and publish date with `archive-update` ([11.6](#116-archive-published-articles)). If the submission already has an archive, that archive is kept as it is, and the authors are copied only when it has none.
+
+```bash
+curl -X POST "$BASE/$SCHOOL/editor/submission-status/15" \
+  -H 'Accept: application/json' \
+  -H "Authorization: Bearer $TOKEN" \
+  -F 'submission_status=Accepted'
+```
+
+**200**
+
+```json
+{
+  "message": "Submission accepted and added to the archive successfully",
+  "data": {
+    "id": 15,
+    "submission_status": "Accepted",
+    "archive": { "id": 3, "submission_id": 15, "title": "A Study of Something", "publish_status": "Unpublished", "archiveauthors": [ { "id": 8, "archive_id": 3, "serial": 1, "name": "John Author" } ] }
+  }
+}
+```
+
+`archive` is `null` for a rejection.
+
+| Status | Message |
+|--------|---------|
+| `404` | `Submission not found` |
+| `422` | `Only a Submitted or Review submission can be decided (current status: Draft)` |
+
 ---
 
 ## 11. Journal settings (CRUD)
@@ -2113,22 +2152,22 @@ curl -X POST "$BASE/$SCHOOL/emailtamplate-add" \
 
 | Field | Rules |
 |-------|-------|
-| `submission_id` | optional, a submission of this journal; each submission can be archived once |
-| `title` | required when `submission_id` is empty, max 255 |
+| `submission_id` | optional link to a submission of this journal; each submission can be archived once |
+| `title` | required, max 255 |
 | `abstract`, `keywords` | optional |
-| `archiveauthor_id` | optional, author id |
 | `volume_id`, `issue_id` | optional, of this journal |
 | `submission_file` | optional, pdf/doc/docx, max 20 MB |
 | `page_number` | optional, max 50 (e.g. `1-12`) |
 | `publish_date` | optional, date |
 | `publish_status` | optional: `Unpublished` (default) or `Published` |
 
-With `submission_id`, empty fields (title, abstract, keywords, author, volume, issue) are filled from the submission. Only `Published` rows appear on the public site.
+Every field is saved as sent; nothing is copied from the submission. On update, send all fields: a missing or empty field is cleared (except `submission_file` and `publish_status`, which keep their value). Only `Published` rows appear on the public site.
 
 ```bash
 curl -X POST "$BASE/$SCHOOL/archive-add" \
   -H 'Accept: application/json' -H "Authorization: Bearer $TOKEN" \
   -F 'submission_id=15' \
+  -F 'title=A Study of Something' \
   -F 'page_number=1-12' \
   -F 'publish_date=2026-11-01' \
   -F 'publish_status=Published' \
@@ -2144,9 +2183,9 @@ curl -X POST "$BASE/$SCHOOL/archive-add" \
 
 | Field | Rules |
 |-------|-------|
-| `submission_id` | required, a submission of this journal |
+| `archive_id` | required, an archive (published article) of this journal |
 | `name` | required |
-| `email` | required, email; unique per submission |
+| `email` | required, email; unique per archive |
 | `institution` | required |
 | `serial` | optional, ≥ 1 (next number if empty) |
 | `author_id` | optional (matched by email if empty) |
@@ -2155,11 +2194,11 @@ curl -X POST "$BASE/$SCHOOL/archive-add" \
 ```bash
 curl -X POST "$BASE/$SCHOOL/archiveauthor-add" \
   -H 'Accept: application/json' -H "Authorization: Bearer $TOKEN" \
-  -F 'submission_id=15' -F 'name=John Author' \
+  -F 'archive_id=3' -F 'name=John Author' \
   -F 'email=author@example.com' -F 'institution=University of Dhaka' -F 'contribution_id=3'
 ```
 
-**200**: `{ "message": "Data added successfully", "data": { "id": 8, "submission_id": 15, "serial": 1, "...": "..." } }`
+**200**: `{ "message": "Data added successfully", "data": { "id": 8, "archive_id": 3, "serial": 1, "...": "..." } }`
 
 ---
 
